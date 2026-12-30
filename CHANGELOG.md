@@ -12,4 +12,5 @@
 - Synthetic live telemetry validation with Prometheus, Tempo and Loki;
   reusable Grafana dashboards and Prometheus rule examples.
 - Local load and exporter outage benchmark, CI build and validation workflow.
+- Local Linux Python 3.11–3.14 checks and patched packaging-tool minimums.
 - Apache-2.0 release candidate; no public distribution published yet.

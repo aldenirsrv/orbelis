@@ -403,7 +403,9 @@ but API and metric contracts may change before a stable release.
 
 Local release validation has included:
 
-- 26 automated tests on Python 3.11; 88% combined statement/branch coverage.
+- 26 automated tests on each of Python 3.11, 3.12, 3.13 and 3.14 in isolated Linux
+  (ARM64) containers; approximately 88% combined statement/branch coverage on
+  each version. This is local matrix evidence, not a GitHub-hosted CI result.
 - Synthetic live Kubernetes telemetry: Prometheus scrape, OTLP traces in Tempo
   and correlated JSON logs in Loki.
 - Local two-worker concurrency smoke test: 1,000 requests, aggregate request
@@ -414,8 +416,10 @@ Local release validation has included:
 - Wheel/source distribution validation, dependency checks and local advisory
   audit. These results are not a security certification or production SLA.
 
-The project includes CI configuration for Python 3.11–3.14. The full remote
-Python-version matrix has not yet been verified. Exercise the chosen version,
+The project includes CI configuration for Python 3.11–3.14. The local Linux
+matrix also passed linting, dashboard checks, dependency/advisory audits
+and strict distribution metadata checks on all four versions. GitHub-hosted
+CI has not yet completed. Exercise the chosen version,
 backend configuration and expected workload before production adoption.
 
 ## Source, development and contribution
@@ -436,6 +440,7 @@ tests and example configuration in the following paths:
 From a source checkout:
 
 ```bash
+python -m pip install --upgrade 'pip>=26.2' 'setuptools>=84.1.0'
 python -m pip install -e '.[test,release]'
 ruff check .
 ruff format --check .
