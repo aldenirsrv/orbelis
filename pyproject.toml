@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orbelis"
+version = "0.1.0"
+description = "Vendor-neutral instrumentation for Python services and distributed systems"
+authors = [{name = "Aldenir Flauzino"}]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["observability", "instrumentation", "opentelemetry", "prometheus", "metrics", "tracing", "logging", "sre"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: System :: Monitoring",
+]
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = [
+  "prometheus-client>=0.23.1,<1",
+  "opentelemetry-sdk>=1.39,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.39,<2",
+  "starlette>=0.40,<2",
+]
+
+[project.optional-dependencies]
+test = ["fastapi>=0.115.14,<1", "httpx>=0.28,<1", "uvicorn>=0.30,<1"]
+release = ["build>=1.2,<2", "twine>=6,<7", "pip-audit>=2.8,<3", "ruff>=0.9,<1", "coverage>=7.6,<8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.coverage.run]
+branch = true
+source = ["orbelis"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80

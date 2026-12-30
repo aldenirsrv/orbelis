@@ -1,0 +1,87 @@
+# Illustrative rules only. Review job labels and approve real SLOs before deploying.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: orbelis-example
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: service.http.slo
+      rules:
+        - record: service:http_requests:rate5m
+          expr: sum by (namespace, job) (rate(service_http_requests_total[5m]))
+        - record: service:http_unavailability_ratio:rate5m
+          expr: |
+            (sum by (namespace, job) (rate(service_http_response_duration_seconds_count{outcome=~"server_error|interrupted"}[5m]))
+             or on (namespace, job) (0 * service:http_requests:rate5m))
+            / clamp_min(service:http_requests:rate5m, 0.000001)
+        - record: service:http_unavailability_ratio:rate1h
+          expr: |
+            (sum by (namespace, job) (rate(service_http_response_duration_seconds_count{outcome=~"server_error|interrupted"}[1h]))
+             or on (namespace, job) (0 * sum by (namespace, job) (rate(service_http_requests_total[1h]))))
+            / clamp_min(sum by (namespace, job) (rate(service_http_requests_total[1h])), 0.000001)
+        # Sample goal: 99.9% HTTP availability (5xx or interrupted response, counted once).
+        - alert: ServiceHttpAvailabilityFastBurn
+          expr: |
+            (service:http_unavailability_ratio:rate5m > 0.0144)
+            and on (namespace, job) (service:http_unavailability_ratio:rate1h > 0.0144)
+            and on (namespace, job) (sum by (namespace, job) (increase(service_http_requests_total[5m])) >= 20)
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Service: fast HTTP availability error-budget burn"
+            description: "Sample 99.9% HTTP availability SLO. Investigate failed or interrupted responses."
+        # Sample goal: 99% of successful HTTP requests under 500ms.
+        - alert: ServiceHttpLatency
+          expr: |
+            (
+              1 -
+              sum by (namespace, job) (rate(service_http_response_duration_seconds_bucket{outcome="success",le="0.5"}[5m]))
+              / clamp_min(sum by (namespace, job) (rate(service_http_response_duration_seconds_count{outcome="success"}[5m])), 0.000001)
+            ) > 0.01
+            and on (namespace, job) (sum by (namespace, job) (increase(service_http_response_duration_seconds_count{outcome="success"}[5m])) >= 100)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Service: HTTP latency objective at risk"
+            description: "Sample successful-request latency; replace job matcher and choose a validated SLO."
+        - alert: ServiceTelemetryLogsDropped
+          expr: sum by (namespace, job) (increase(service_telemetry_logs_dropped_total[5m])) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Service: bounded log queue dropped records"
+            description: "Review the log queue, collector, and output stream health."
+    - name: service.execution
+      rules:
+        - alert: ServiceExecutionTimeoutRateHigh
+          expr: |
+            (
+              sum by (namespace, job) (rate(service_executions_total{outcome="timeout"}[5m]))
+              / clamp_min(sum by (namespace, job) (rate(service_executions_total[5m])), 0.000001)
+            ) > 0.05
+            and on (namespace, job) (sum by (namespace, job) (increase(service_executions_total[5m])) >= 20)
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Service: execution timeout rate is elevated"
+            description: "Illustrative threshold, not yet calibrated to workload deadlines."
+    - name: service.saturation
+      rules:
+        # Match identical series labels. Only measured, nonzero capacities enter this ratio.
+        # Multiprocess mode reports pool snapshots per worker; the worst pool is intentional.
+        - alert: ServiceConnectionPoolSaturated
+          expr: |
+            (service_connection_pool_used / service_connection_pool_capacity > 0.85)
+            and (service_connection_pool_capacity > 0)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Service: connection pool saturation"
+            description: "Measured local pool utilization exceeds 85%; investigate queueing, pool size, and dependency latency."

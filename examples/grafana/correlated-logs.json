@@ -1,0 +1,217 @@
+{
+  "id": null,
+  "uid": "orbelis-correlated-logs",
+  "title": "Orbelis | Correlated logs",
+  "description": "Optional Loki dashboard. Set service_name to the indexed value in your logging pipeline. Trace IDs correlate logs with Tempo.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "orbelis",
+    "observability"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "loki_ds",
+        "label": "Loki",
+        "type": "datasource",
+        "query": "loki",
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": [],
+        "regex": ""
+      },
+      {
+        "name": "log_service",
+        "label": "Indexed service_name (required)",
+        "type": "textbox",
+        "query": "replace-with-service",
+        "current": {
+          "text": "replace-with-service",
+          "value": "replace-with-service"
+        },
+        "options": [
+          {
+            "text": "replace-with-service",
+            "value": "replace-with-service"
+          }
+        ],
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "name": "trace_id",
+        "label": "Trace ID (optional; 32 lowercase hex characters)",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": ""
+          }
+        ],
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Log events by level",
+      "type": "timeseries",
+      "description": "JSON logs parsed at query time. Labels and body depend on your collector's normalization. Choose a narrow service.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "targets": [
+        {
+          "expr": "sum by (orbelis_level) (count_over_time({service_name=~\"${log_service:regex}\"} |= \"${trace_id:raw}\" | json orbelis_level=\"level\" | __error__=\"\" [$__interval]))",
+          "legendFormat": "{{orbelis_level}}",
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No data",
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisPlacement": "auto"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Trace-correlated log records",
+      "type": "logs",
+      "description": "Enter a trace ID to find related log lines. Configure a Loki derived field to navigate trace IDs directly to your Tempo datasource.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 16
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "targets": [
+        {
+          "expr": "{service_name=~\"${log_service:regex}\"} |= \"${trace_id:raw}\"",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "refId": "A",
+          "queryType": "range",
+          "editorMode": "code",
+          "legendFormat": ""
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No data",
+          "mappings": []
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "links": [],
+  "graphTooltip": 1
+}

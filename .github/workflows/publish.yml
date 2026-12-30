@@ -1,0 +1,161 @@
+name: Publish Orbelis to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Expected package version (must match pyproject.toml)"
+        required: true
+        type: string
+      publish:
+        description: "Publish to PyPI after all checks pass (unchecked = build only)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbelis-pypi-release
+  cancel-in-progress: false
+
+jobs:
+  validate-release:
+    name: Validate release intent
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reject non-default branches and tags
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
+            echo "Release dispatch must use the repository's default branch."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Verify package name and version
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          if project["name"] != "orbelis":
+              raise SystemExit("Expected package name: orbelis")
+          if project["version"] != os.environ["EXPECTED_VERSION"]:
+              raise SystemExit("Requested version does not match pyproject.toml")
+          print(f"Validated {project['name']} {project['version']}")
+          PY
+
+  ci:
+    name: Full CI matrix
+    needs: validate-release
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build and verify release artifacts
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Build wheel and source distribution
+        run: |
+          python -m pip install 'build>=1.2,<2' 'twine>=6,<7'
+          python -m build
+          python -m twine check --strict dist/*.whl dist/*.tar.gz
+
+      - name: Verify packaged metadata and README
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import email
+          import os
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          dist = Path("dist")
+          wheels = list(dist.glob("*.whl"))
+          sources = list(dist.glob("*.tar.gz"))
+          if len(wheels) != 1 or len(sources) != 1:
+              raise SystemExit("Expected exactly one wheel and one source archive")
+          expected_readme = Path("README.md").read_bytes().strip()
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              metadata = wheel.read(next(
+                  name for name in wheel.namelist()
+                  if name.endswith(".dist-info/METADATA")
+              ))
+              parsed = email.message_from_bytes(metadata)
+              if parsed["Name"] != "orbelis" or parsed["Version"] != os.environ["EXPECTED_VERSION"]:
+                  raise SystemExit("Wheel name/version mismatch")
+              if metadata.partition(b"\n\n")[2].strip() != expected_readme:
+                  raise SystemExit("Wheel README mismatch")
+          with tarfile.open(sources[0]) as source:
+              readme = next(
+                  member for member in source.getmembers()
+                  if member.name.count("/") == 1 and member.name.endswith("/README.md")
+              )
+              if source.extractfile(readme).read().strip() != expected_readme:
+                  raise SystemExit("Source archive README mismatch")
+          print("Verified package identity and README")
+          PY
+
+      - name: Smoke-test the built wheel in a clean environment
+        run: |
+          python -m venv "$RUNNER_TEMP/orbelis-smoke"
+          "$RUNNER_TEMP/orbelis-smoke/bin/python" -m pip install dist/*.whl
+          "$RUNNER_TEMP/orbelis-smoke/bin/python" -m pip check
+          "$RUNNER_TEMP/orbelis-smoke/bin/python" -c 'from orbelis import Config, create_observer; create_observer(config=Config(service_name="release-smoke")); print("Orbelis import and observer initialization passed")'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orbelis-distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish verified distributions
+    needs: build
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/orbelis/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: orbelis-distributions
+          path: dist/
+
+      - name: Publish via PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
