@@ -30,6 +30,12 @@ dependencies = [
   "starlette>=0.40,<2",
 ]
 
+[project.urls]
+Repository = "https://github.com/aldenirsrv/orbelis"
+Documentation = "https://github.com/aldenirsrv/orbelis/blob/main/docs/api.md"
+Issues = "https://github.com/aldenirsrv/orbelis/issues"
+Changelog = "https://github.com/aldenirsrv/orbelis/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 test = ["fastapi>=0.115.14,<1", "httpx>=0.28,<1", "uvicorn>=0.30,<1"]
 release = ["build>=1.2,<2", "twine>=6,<7", "pip-audit>=2.8,<3", "ruff>=0.9,<1", "coverage>=7.6,<8"]
