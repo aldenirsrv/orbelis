@@ -2,6 +2,8 @@
 
 Orbelis is an instrumentation SDK, not an observability backend or resilience engine.
 
+See [application extensions](extensions.md) for MetricRegistry, RequestEvent, bind_context, instrument_sqlalchemy and IntegrationMonitor.
+
 ## Setup and lifecycle
 
 ```python
@@ -115,6 +117,6 @@ server_error or interrupted exactly once. A missing metric is not zero.
 
 ## Stability
 
-Version 0.1.0 is an initial release candidate; only documented APIs and
+Version 0.2.0 is in development. Only documented APIs and
 families are intended for consumers. Avoid using internal adapter attributes,
 private metric objects or implementation details as an application contract.

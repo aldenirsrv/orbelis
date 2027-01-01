@@ -3,7 +3,17 @@
 from contextlib import nullcontext
 
 ALL_PROFILES = frozenset(
-    {"http", "process", "operations", "dependencies", "database", "execution", "cache", "telemetry"}
+    {
+        "business",
+        "http",
+        "process",
+        "operations",
+        "dependencies",
+        "database",
+        "execution",
+        "cache",
+        "telemetry",
+    }
 )
 
 

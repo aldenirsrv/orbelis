@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orbelis"
-version = "0.1.0"
+version = "0.2.0"
 description = "Vendor-neutral instrumentation for Python services and distributed systems"
 authors = [{name = "Aldenir Flauzino"}]
 license = "Apache-2.0"
@@ -37,7 +37,8 @@ Issues = "https://github.com/aldenirsrv/orbelis/issues"
 Changelog = "https://github.com/aldenirsrv/orbelis/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-test = ["fastapi>=0.115.14,<1", "httpx>=0.28,<1", "uvicorn>=0.30,<1"]
+sqlalchemy = ["sqlalchemy>=2.0,<3"]
+test = ["sqlalchemy[asyncio]>=2.0,<3", "aiosqlite>=0.20,<1", "fastapi>=0.115.14,<1", "httpx>=0.28,<1", "uvicorn>=0.30,<1"]
 release = ["build>=1.2,<2", "twine>=6,<7", "pip-audit>=2.8,<3", "ruff>=0.9,<1", "coverage>=7.6,<8"]
 
 [tool.setuptools.packages.find]

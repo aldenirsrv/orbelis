@@ -14,6 +14,7 @@ from prometheus_client import (
     GCCollector,
 )
 from .capacity import ExtendedMetrics
+from .business import BusinessMetrics
 from .metric_factory import metric_factory
 from starlette.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST
@@ -57,6 +58,7 @@ class Metrics:
             ProcessCollector(registry=self.http_registry)
             PlatformCollector(registry=self.http_registry)
             GCCollector(registry=self.http_registry)
+        self.business = BusinessMetrics(config, self.business_registry)
         self.extended = ExtendedMetrics(
             self.business_registry,
             label_limit=config.max_operations,

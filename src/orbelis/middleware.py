@@ -5,6 +5,8 @@ from time import perf_counter
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.routing import Match, Mount
 
+from .http_context import finish_request
+
 METHODS = {"GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"}
 
 
@@ -28,12 +30,18 @@ def route_template(routes, scope):
 
 class RequestTelemetry:
     def __init__(
-        self, app, observer, excluded=("/metrics", "/healthz", "/readyz"), route_resolver=None
+        self,
+        app,
+        observer,
+        excluded=("/metrics", "/healthz", "/readyz"),
+        route_resolver=None,
+        on_response=None,
     ):
         self.app = app
         self.observer = observer
         self.excluded = set(excluded)
         self.route_resolver = route_resolver
+        self.on_response = on_response
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["path"] in self.excluded:
@@ -50,6 +58,9 @@ class RequestTelemetry:
             telemetry.tracing.start(method, headers=Headers(scope=scope), server=True) as span,
         ):
             trace_id = telemetry.tracing.correlation().get("trace_id")
+
+            scope["orbelis.context"] = {}
+            scope["orbelis.trace_id"] = trace_id
 
             async def send_wrapper(message):
                 nonlocal status, completed
@@ -104,7 +115,21 @@ class RequestTelemetry:
                     )
                     telemetry.metrics.request_interrupted(method, route, reason)
                 telemetry.metrics.request(method, route, status, duration, interrupted=interrupted)
+                extra = await finish_request(
+                    scope,
+                    telemetry,
+                    span,
+                    self.on_response,
+                    method=method,
+                    route=route,
+                    status=status,
+                    duration_seconds=duration,
+                    interrupted=interrupted,
+                    error_type=error,
+                    trace_id=trace_id,
+                )
                 fields = {
+                    **extra,
                     "method": method,
                     "route": route,
                     "status": status,

@@ -29,6 +29,7 @@ FIELDS = frozenset(
 class EventLog:
     def __init__(self, config, on_drop=lambda: None):
         self.config = config
+        self.fields = FIELDS | config.extra_log_fields
         self.on_drop = on_drop
         self.queue = Queue(maxsize=config.log_queue_size)
         self.stopping = Event()
@@ -57,7 +58,7 @@ class EventLog:
             **{
                 k: bounded(v)
                 for k, v in fields.items()
-                if k in FIELDS and isinstance(v, (str, int, float, bool, type(None)))
+                if k in self.fields and isinstance(v, (str, int, float, bool, type(None)))
             },
         }
         try:

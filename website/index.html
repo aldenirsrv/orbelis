@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Orbelis is open-source, vendor-neutral observability instrumentation for Python services and distributed systems.">
+<meta name="theme-color" content="#101b22">
+<title>Orbelis — Instrument once. Observe anywhere.</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="wrap nav">
+    <a class="brand" href="./" aria-label="Orbelis home"><img src="assets/mark.svg" alt="" width="34" height="34"><span>orbelis<span class="brand-dot">.</span></span></a>
+    <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav id="nav-links" aria-label="Main navigation">
+      <a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#integrations">Integrations</a><a href="docs/">Docs</a>
+      <a class="nav-github" href="https://github.com/aldenirsrv/orbelis">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <a class="release-pill" href="https://pypi.org/project/orbelis/0.1.0/"><i></i> 0.1.0 ALPHA RELEASE <span>↗</span></a>
+        <h1>Instrument once.<br><em>Observe anywhere.</em></h1>
+        <p class="hero-description">Open-source observability instrumentation for Python services and distributed systems. One developer API. The freedom to choose your own monitoring stack.</p>
+        <div class="action-row"><a class="button primary" href="docs/#quick-start">Start building <span aria-hidden="true">↗</span></a><a class="button secondary" href="https://github.com/aldenirsrv/orbelis">Explore on GitHub</a></div>
+        <div class="install-command"><span aria-hidden="true">$</span><code>pip install orbelis</code><button class="copy" data-copy="pip install orbelis" aria-label="Copy install command">Copy</button></div>
+      </div>
+      <div class="hero-visual" aria-label="Illustration: multiple telemetry signals flow from Python services through Orbelis to independent monitoring destinations">
+        <div class="visual-top"><span><i></i> SIGNAL FLOW</span><span>OPEN STANDARDS / 01</span></div>
+        <svg viewBox="0 0 560 420" role="img" aria-labelledby="diagram-title">
+          <title id="diagram-title">Python services send metrics, traces and logs through open telemetry contracts</title>
+          <defs>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#23424b" stroke-width=".65"/></pattern>
+            <radialGradient id="halo"><stop offset="0" stop-color="#4addbb" stop-opacity=".16"/><stop offset="1" stop-color="#4addbb" stop-opacity="0"/></radialGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect width="560" height="420" fill="url(#grid)" opacity=".48"/>
+          <circle cx="281" cy="200" r="180" fill="url(#halo)"/>
+          <g stroke="#385961" stroke-width="1.2" fill="none">
+            <path d="M143 83H185Q202 83 202 100V174Q202 193 223 193"/>
+            <path d="M143 200H222"/>
+            <path d="M143 318H185Q202 318 202 300V224Q202 208 223 208"/>
+            <path d="M337 193H358Q375 193 375 174V101Q375 83 393 83H409"/>
+            <path d="M337 200H409"/>
+            <path d="M337 208H358Q375 208 375 224V300Q375 318 393 318H409"/>
+          </g>
+          <g class="pulse-lines" fill="none" stroke-linecap="round" stroke-width="2">
+            <path d="M143 83H185Q202 83 202 100V174Q202 193 223 193" stroke="#72edd1"/>
+            <path d="M143 200H222" stroke="#72edd1" style="animation-delay:-1s"/>
+            <path d="M143 318H185Q202 318 202 300V224Q202 208 223 208" stroke="#72edd1" style="animation-delay:-2s"/>
+            <path d="M337 193H358Q375 193 375 174V101Q375 83 393 83H409" stroke="#72edd1" style="animation-delay:-.7s"/>
+            <path d="M337 200H409" stroke="#d3e18a" style="animation-delay:-1.5s"/>
+            <path d="M337 208H358Q375 208 375 224V300Q375 318 393 318H409" stroke="#89aaff" style="animation-delay:-2.4s"/>
+          </g>
+          <g font-family="system-ui,sans-serif" font-size="13" fill="#c4d5d6">
+            <g transform="translate(24 53)"><rect width="119" height="60" rx="7" fill="#182b32" stroke="#38565d"/><path d="M13 19h9l-5 5 5 5h-9M32 19h-9l5 5-5 5h9" fill="none" stroke="#73dfc2" stroke-width="1.4"/><text x="39" y="26" fill="#edf4ef">HTTP</text><text x="13" y="45" font-size="11">FastAPI / ASGI</text></g>
+            <g transform="translate(24 170)"><rect width="119" height="60" rx="7" fill="#182b32" stroke="#38565d"/><path d="M14 24h18m-14-5-5 5 5 5m9-10 5 5-5 5" fill="none" stroke="#73dfc2" stroke-width="1.4"/><text x="39" y="26" fill="#edf4ef">Operations</text><text x="13" y="45" font-size="11">Business logic</text></g>
+            <g transform="translate(24 288)"><rect width="119" height="60" rx="7" fill="#182b32" stroke="#38565d"/><circle cx="22" cy="24" r="8" fill="none" stroke="#73dfc2"/><path d="M22 16v8l5 3" fill="none" stroke="#73dfc2"/><text x="39" y="26" fill="#edf4ef">Workloads</text><text x="13" y="45" font-size="11">Dependencies</text></g>
+            <circle cx="280" cy="200" r="63" stroke="#335e62" stroke-dasharray="3 6" fill="none"/>
+            <circle cx="280" cy="200" r="51" stroke="#70e9c9" stroke-width="1.5" fill="#132d32"/>
+            <g transform="translate(252 170)" fill="none" stroke="#80eed0" stroke-width="2"><ellipse cx="28" cy="28" rx="25" ry="12" transform="rotate(-28 28 28)"/><ellipse cx="28" cy="28" rx="25" ry="12" transform="rotate(34 28 28)"/><circle cx="28" cy="28" r="5" fill="#80eed0" stroke="none"/></g>
+            <text x="280" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#f0f5e9">ORBELIS</text><text x="280" y="289" text-anchor="middle" font-size="10" fill="#9dbabc">INSTRUMENTATION</text>
+            <g transform="translate(409 53)"><rect width="128" height="60" rx="7" fill="#182b32" stroke="#45796e"/><path d="M14 30V17m7 13V22m7 8V13" stroke="#72edd1" stroke-width="2"/><text x="38" y="26" fill="#edf4ef">Metrics</text><text x="13" y="45" font-size="10">Prometheus</text></g>
+            <g transform="translate(409 170)"><rect width="128" height="60" rx="7" fill="#182b32" stroke="#797e50"/><path d="M14 16h8m-4 7h14m-8 7h10" stroke="#d3e18a" stroke-width="2" stroke-linecap="round"/><text x="38" y="26" fill="#edf4ef">Traces</text><text x="13" y="45" font-size="10">OTLP / Tempo</text></g>
+            <g transform="translate(409 288)"><rect width="128" height="60" rx="7" fill="#182b32" stroke="#45668e"/><path d="M14 17h18m-18 6h12m-12 6h17" stroke="#89aaff" stroke-width="2" stroke-linecap="round"/><text x="38" y="26" fill="#edf4ef">Logs</text><text x="13" y="45" font-size="10">JSON / Loki</text></g>
+          </g>
+          <text x="24" y="394" font-family="monospace" font-size="10" fill="#8ca6a7">APPLICATION</text><text x="537" y="394" text-anchor="end" font-family="monospace" font-size="10" fill="#8ca6a7">DESTINATIONS / EXAMPLE</text>
+        </svg>
+        <div class="visual-bottom"><span><b></b> Portable signal contracts</span><span>Illustrative topology</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="proof-band" aria-label="Project facts"><div class="wrap proof-grid"><div><strong>24</strong><span>Metric families</span></div><div><strong>8</strong><span>Metric profiles</span></div><div><strong>3.11–3.14</strong><span>Python versions tested</span></div><div><strong>Apache 2.0</strong><span>Open-source license</span></div></div></section>
+  <section class="section light" id="features">
+    <div class="wrap">
+      <div class="section-heading"><span class="eyebrow">01 / INSTRUMENTATION</span><h2>Visibility built into<br>the applications you ship.</h2><p>Standard HTTP telemetry out of the box. Explicit instrumentation for the work that matters to your business.</p></div>
+      <div class="features-grid">
+        <article><span class="feature-icon">⌘</span><h3>Decorator-first API</h3><p>Observe sync and async business operations and outbound HTTP calls without scattering telemetry plumbing through your code.</p><a href="docs/#instrument-your-application">Explore instrumentation <span>↗</span></a></article>
+        <article><span class="feature-icon signal-icon">◫</span><h3>Four Golden Signals</h3><p>Track latency, traffic, errors and saturation. Add measured workloads, dependencies, pools and cache signals in the same API.</p><a href="docs/#metrics-and-the-four-golden-signals">View metrics <span>↗</span></a></article>
+        <article><span class="feature-icon">⌁</span><h3>Distributed tracing</h3><p>Propagate W3C trace context, export optional OTLP/HTTP spans and correlate operational events with active traces.</p><a href="docs/api.html">Read the API reference <span>↗</span></a></article>
+        <article><span class="feature-icon">◎</span><h3>Vendor-neutral by design</h3><p>Use open contracts and configure collectors independently. Choose destinations without embedding monitoring vendor APIs in your application.</p><a href="docs/integrations.html">Explore integrations <span>↗</span></a></article>
+      </div>
+    </div>
+  </section>
+  <section class="section quickstart" id="quickstart">
+    <div class="wrap split">
+      <div class="section-heading"><span class="eyebrow">02 / DEVELOPER EXPERIENCE</span><h2>Start with a few lines of Python.</h2><p>Create one observer per process and instrument your service. Add decorators as you need deeper business or dependency signals.</p><a class="button primary" href="docs/#quick-start">Complete quickstart <span>↗</span></a></div>
+      <div class="code-panel"><div class="code-header"><span><i></i><i></i><i></i> app.py</span><button class="copy" data-copy-target="example-code">Copy code</button></div><pre><code id="example-code"><span class="syn-p">from</span> contextlib <span class="syn-p">import</span> asynccontextmanager
+<span class="syn-p">from</span> fastapi <span class="syn-p">import</span> FastAPI
+<span class="syn-p">from</span> orbelis <span class="syn-p">import</span> create_observer, instrument, lifespan
+
+observer = create_observer(<span class="syn-s">"orders-api"</span>)
+
+<span class="syn-a">@asynccontextmanager</span>
+<span class="syn-p">async def</span> app_lifespan(app):
+    <span class="syn-p">async with</span> lifespan(observer):
+        <span class="syn-p">yield</span>
+
+app = FastAPI(lifespan=app_lifespan)
+instrument(app, observer)
+
+<span class="syn-a">@observer.observe_operation</span>(<span class="syn-s">"order.validate"</span>)
+<span class="syn-p">def</span> validate_order():
+    <span class="syn-p">return</span> {<span class="syn-s">"ok"</span>: <span class="syn-p">True</span>}
+
+<span class="syn-a">@app.get</span>(<span class="syn-s">"/orders/{order_id}"</span>)
+<span class="syn-p">async def</span> get_order(order_id: str):
+    <span class="syn-p">return</span> validate_order()</code></pre><div class="code-foot"><span>Python 3.11+ · FastAPI example</span><span>GET /metrics</span></div></div>
+    </div>
+  </section>
+  <section class="section light" id="architecture">
+    <div class="wrap">
+      <div class="section-heading"><span class="eyebrow">03 / OPEN ARCHITECTURE</span><h2>Your code. Your signals.<br>Your choice of destination.</h2><p>Orbelis instruments applications. Collectors and backends handle routing, storage, dashboards and alerting.</p></div>
+      <div class="architecture-card">
+        <div class="arch-tabs" role="group" aria-label="Select telemetry signal"><button data-signal="metrics" aria-pressed="true">Metrics</button><button data-signal="traces" aria-pressed="false">Traces</button><button data-signal="logs" aria-pressed="false">Logs</button></div>
+        <div class="arch-flow" aria-live="polite">
+          <div class="arch-node"><small>01 / APPLICATION</small><strong>Python service</strong><span>Middleware · decorators</span></div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node central"><small>02 / INSTRUMENTATION</small><strong>Orbelis</strong><span id="arch-contract">Prometheus /metrics</span></div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node"><small>03 / COLLECTION</small><strong id="arch-collector">Metrics scraper</strong><span id="arch-transport">Prometheus exposition</span></div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node"><small>04 / DESTINATION</small><strong id="arch-backend">Prometheus</strong><span id="arch-detail">Metrics store · Grafana</span></div>
+        </div>
+        <p id="arch-note">Scrape the service's metrics endpoint. Forward or translate samples with your chosen collection pipeline.</p>
+      </div>
+      <div class="architecture-cta"><a href="docs/#architecture">Read the architecture guide ↗</a></div>
+    </div>
+  </section>
+  <section class="section integration" id="integrations">
+    <div class="wrap">
+      <div class="section-heading"><span class="eyebrow">04 / ECOSYSTEM</span><h2>Works with the tools<br>you already trust.</h2><p>Keep the SDK independent of your infrastructure. The reference stack has been tested locally with synthetic workloads.</p></div>
+      <div class="integration-grid">
+        <a href="docs/integrations.html"><span class="integration-symbol prom">◉</span><strong>Prometheus</strong><small>Metrics exposition</small></a>
+        <a href="docs/integrations.html"><span class="integration-symbol otel">✣</span><strong>OpenTelemetry</strong><small>OTLP/HTTP tracing</small></a>
+        <a href="docs/integrations.html"><span class="integration-symbol tempo">≋</span><strong>Tempo</strong><small>Trace storage</small></a>
+        <a href="docs/integrations.html"><span class="integration-symbol loki">≡</span><strong>Loki</strong><small>Log storage</small></a>
+        <a href="docs/dashboards.html"><span class="integration-symbol grafana">◐</span><strong>Grafana</strong><small>Dashboard templates</small></a>
+      </div>
+      <div class="compat-box"><div><span class="eyebrow">PORTABLE BY DESIGN</span><h3>One SDK. Multiple possible backends.</h3><p>Other destinations may work through configured collectors and exporters. They are compatibility candidates, not certified native integrations.</p></div><a class="button secondary" href="docs/integrations.html">Compatibility matrix ↗</a></div>
+    </div>
+  </section>
+  <section class="section light operational"><div class="wrap split"><div class="section-heading"><span class="eyebrow">05 / OPERATIONS</span><h2>Designed for the realities of distributed systems.</h2><p>Practical defaults for telemetry reliability, resource visibility and sensitive data boundaries.</p><a href="docs/#deployment-and-operational-guidance">Read the production guide ↗</a></div><div class="ops-list"><div><b>01</b><div><h3>Fail-open adapters</h3><p>Telemetry failures are designed not to interrupt application operations.</p></div></div><div><b>02</b><div><h3>Bounded operational signals</h3><p>Configurable label budgets, bounded log queues and explicit measurement hooks.</p></div></div><div><b>03</b><div><h3>Container-friendly</h3><p>Private scrape endpoints, worker aggregation guidance and external collector routing.</p></div></div><div><b>04</b><div><h3>Reusable monitoring assets</h3><p>Grafana dashboard templates and illustrative Prometheus alert and SLO rules.</p></div></div></div></div></section>
+  <section class="section light faq"><div class="wrap"><div class="section-heading"><span class="eyebrow">06 / FAQ</span><h2>Frequently asked questions.</h2></div><div class="faq-list">
+    <details><summary>What is Orbelis?</summary><p>A Python instrumentation library for application metrics, traces and structured operational logs. It is not a monitoring backend, SIEM or a resilience engine.</p></details>
+    <details><summary>Is it open source?</summary><p>Yes. Orbelis is licensed under Apache 2.0 and available on <a href="https://github.com/aldenirsrv/orbelis">GitHub</a> and <a href="https://pypi.org/project/orbelis/">PyPI</a>.</p></details>
+    <details><summary>Can I switch observability providers?</summary><p>Yes, with compatible data collection and routing. Metrics use Prometheus exposition, traces use OTLP/HTTP, and logs are structured JSON. Alternative backends require configuration and validation; see the <a href="docs/integrations.html">compatibility guide</a>.</p></details>
+    <details><summary>Does it require Kubernetes or Grafana?</summary><p>No. Run locally, in containers or on Kubernetes. Choose how and where you collect signals. Monitoring backends are separate from the library.</p></details>
+    <details><summary>What about performance and security?</summary><p>Orbelis uses bounded operational telemetry and fail-open adapters. Overhead depends on workload and exporter configuration; no production SLA is claimed. Visit the <a href="docs/#security-and-reliability">security and reliability guide</a>.</p></details>
+    <details><summary>What is the current release status?</summary><p>Version 0.1.0 is an alpha release. Python 3.11–3.14 have passed local release tests. Validate the selected version and workload before production adoption.</p></details>
+  </div></div></section>
+  <section class="final-cta"><div class="wrap"><span class="eyebrow">BUILD WITH OPEN STANDARDS</span><h2>Make your next service<br>observable.</h2><p>Install Orbelis, instrument an application, and choose your own stack.</p><div class="action-row"><a class="button primary" href="docs/#quick-start">Start building ↗</a><a class="button secondary" href="https://github.com/aldenirsrv/orbelis">Contribute on GitHub</a></div></div></section>
+</main>
+<footer><div class="wrap footer-grid"><div><a class="brand" href="./"><img src="assets/mark.svg" width="30" height="30" alt=""><span>orbelis<span class="brand-dot">.</span></span></a><p>Open-source instrumentation for Python.</p></div><div><a href="docs/">Documentation</a><a href="docs/api.html">API reference</a><a href="docs/integrations.html">Integrations</a></div><div><a href="https://pypi.org/project/orbelis/">PyPI</a><a href="https://github.com/aldenirsrv/orbelis">GitHub</a><a href="docs/contributing.html">Contributing</a></div><div><a href="docs/changelog.html">Changelog</a><a href="docs/security.html">Security</a><a href="https://github.com/aldenirsrv/orbelis/blob/main/LICENSE">Apache 2.0</a></div></div><div class="wrap footer-bottom"><span>© 2026 Aldenir Flauzino</span><span>Independent open-source project · v0.1.0 alpha</span></div></footer>
+</body>
+</html>

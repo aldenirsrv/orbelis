@@ -37,9 +37,11 @@ class Config:
     business_metrics_port: int = 0
     metric_prefix: str = "service"
     profiles: frozenset[str] = ALL_PROFILES
+    max_business_series: int = 256
+    extra_log_fields: frozenset[str] = frozenset()
 
     def __post_init__(self):
-        for name in ("max_operations", "max_routes", "log_queue_size"):
+        for name in ("max_operations", "max_routes", "log_queue_size", "max_business_series"):
             value = getattr(self, name)
             if type(value) is not int or value < 1:
                 raise ValueError(f"{name} must be a positive integer")
@@ -54,6 +56,46 @@ class Config:
             r"[a-zA-Z_][a-zA-Z0-9_]*|", self.metric_prefix
         ):
             raise ValueError("metric_prefix must be a valid Prometheus namespace or empty")
+        if isinstance(self.extra_log_fields, str):
+            raise ValueError("extra_log_fields must be a collection of field names")
+        fields = frozenset(self.extra_log_fields)
+        for name in fields:
+            if (
+                not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
+                or name.lower()
+                in {
+                    "event",
+                    "level",
+                    "service",
+                    "timestamp",
+                    "trace_id",
+                    "span_id",
+                    "method",
+                    "route",
+                    "status",
+                    "outcome",
+                    "duration_ms",
+                    "error_type",
+                    "connector",
+                    "stage",
+                    "operation",
+                    "attempt",
+                    "self",
+                    "headers",
+                    "body",
+                    "payload",
+                    "query",
+                    "url",
+                    "sql",
+                }
+                or re.search(
+                    r"password|passwd|secret|token|authorization|cookie|api_?key|credential|private_?key",
+                    name,
+                    re.I,
+                )
+            ):
+                raise ValueError("Reserved or sensitive extra log field")
+        object.__setattr__(self, "extra_log_fields", fields)
         profiles = frozenset(self.profiles)
         unknown = profiles - ALL_PROFILES
         if unknown:
@@ -71,4 +113,10 @@ class Config:
             business_metrics_port=_port(),
             metric_prefix=os.getenv("OBSERVABILITY_METRIC_PREFIX", "service"),
             profiles=_profiles(),
+            max_business_series=_int("OBSERVABILITY_MAX_BUSINESS_SERIES", 256),
+            extra_log_fields=frozenset(
+                v.strip()
+                for v in os.getenv("OBSERVABILITY_EXTRA_LOG_FIELDS", "").split(",")
+                if v.strip()
+            ),
         )

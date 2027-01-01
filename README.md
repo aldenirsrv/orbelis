@@ -11,11 +11,13 @@ of your application code.
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Release](https://img.shields.io/badge/release-0.1.0--alpha-orange)](#release-status)
+[![Release](https://img.shields.io/badge/release-0.2.0--dev-orange)](#release-status)
 
 ```bash
 python -m pip install orbelis
 ```
+
+[Application metrics, verified request context, database tracing and resource monitoring](docs/extensions.md)
 
 ## Why Orbelis?
 
@@ -287,6 +289,7 @@ so errors and interruptions are not double-counted.
 | `database` | Connection pool usage and capacity |
 | `execution` | Active workloads, terminal outcomes, duration, cold starts, capacity and admission wait |
 | `cache` | Cache hits and misses |
+| `business` | Application metrics and integration monitoring |
 | `telemetry` | Dropped operational logs |
 
 All profiles are enabled by default. Profiles control metric registration,
@@ -310,6 +313,8 @@ construct an immutable `Config` explicitly.
 | `OTEL_SDK_DISABLED` | Unset | Set to `true` to disable initialization of the private trace provider |
 | `OBSERVABILITY_METRIC_PREFIX` | `service` | Metric namespace; empty means no prefix |
 | `OBSERVABILITY_METRIC_PROFILES` | All | Comma-separated metric profile names |
+| `OBSERVABILITY_EXTRA_LOG_FIELDS` | empty | Additional permitted fields |
+| `OBSERVABILITY_MAX_BUSINESS_SERIES` | 256 | Label combinations per instrument per process |
 | `OBSERVABILITY_BUSINESS_METRICS_PORT` | `0` | Optional separate business metrics server |
 | `OBSERVABILITY_MAX_OPERATION_LABELS` | `256` | Limit for operation-related label budgets |
 | `OBSERVABILITY_MAX_ROUTE_LABELS` | `512` | Route label budget |
@@ -398,7 +403,7 @@ before enabling them. These assets are not deployed by installing Orbelis.
 
 ## Release status
 
-**0.1.0 is the initial alpha release candidate.** Public interfaces are documented,
+**0.2.0 is in development.** Public interfaces are documented,
 but API and metric contracts may change before a stable release.
 
 Local release validation has included:

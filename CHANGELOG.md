@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.2.0 — unreleased
+
+- Add bounded business metrics and a replaceable registry.
+- Add verified request context, completion hooks and configurable event fields.
+- Add optional SQLAlchemy tracing for sync and async engines.
+- Monitor resource lifecycle, operations, connectivity, quota and expiration.
+
+## 0.1.0
 
 - Generic decorators, manual operations and FastAPI/Starlette middleware.
 - Prometheus exposition with configurable prefixes, metric profiles, bounded

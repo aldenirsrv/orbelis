@@ -21,7 +21,8 @@ def _outcome(result, classifier):
 
 
 class Observability:
-    def __init__(self, tracing, metrics, logs):
+    def __init__(self, tracing, metrics, logs, *, business=None):
+        self.business = business if business is not None else getattr(metrics, "business", None)
         self.tracing = SafeTracing(tracing)
         self.metrics = SafeMetrics(metrics)
         self.logs = SafeLog(logs)
@@ -30,8 +31,12 @@ class Observability:
         self.logs.emit(event, level, **{**fields, **self.tracing.correlation()})
 
     @contextmanager
-    def operation(self, name, *, headers=None, client=False, server=False, dependency=None):
+    def operation(
+        self, name, *, headers=None, client=False, server=False, dependency=None, attributes=None
+    ):
         with self.tracing.start(name, headers=headers, client=client, server=server) as span:
+            for key, value in (attributes or {}).items():
+                span.set_attribute(key, value)
             started = perf_counter()
             outcome = None
             self.metrics.operation_change(name, 1)

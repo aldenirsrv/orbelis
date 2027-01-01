@@ -12,12 +12,14 @@ from .middleware import RequestTelemetry, route_template
 from .isolated import safe_context, safe_async_context
 
 
-def create_observer(service_name=None, *, config=None, exporter=None, tracer_provider=None):
+def create_observer(
+    service_name=None, *, config=None, exporter=None, tracer_provider=None, business=None
+):
     config = config or Config.from_env(service_name)
     metrics = Metrics(config)
     tracing = Tracing(config, exporter, tracer_provider=tracer_provider)
     logs = EventLog(config, on_drop=metrics.log_dropped.inc)
-    observer = Observability(tracing, metrics, logs)
+    observer = Observability(tracing, metrics, logs, business=business)
     observer.config = config
     return observer
 
@@ -47,7 +49,7 @@ async def lifespan(observer):
             yield
 
 
-def instrument(app, observer):
+def instrument(app, observer, *, on_response=None):
     """Instrument a FastAPI or Starlette application before its startup.
 
     A single scrape endpoint serves both registries by default. An explicit
@@ -79,5 +81,7 @@ def instrument(app, observer):
 
         app.add_route("/metrics", metrics, methods=["GET"], include_in_schema=False)
 
-    app.add_middleware(RequestTelemetry, observer=observer, route_resolver=resolve_route)
+    app.add_middleware(
+        RequestTelemetry, observer=observer, route_resolver=resolve_route, on_response=on_response
+    )
     app.state._orbelis_observer = observer
