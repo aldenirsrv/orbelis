@@ -9,9 +9,13 @@ Create one observer per service process and register instruments once at startup
 ```python
 from orbelis import Config, create_observer
 
-observer = create_observer(config=Config(
-    "orders", metric_prefix="orders", extra_log_fields={"plan"},
-))
+observer = create_observer(
+    config=Config(
+        "orders",
+        metric_prefix="orders",
+        extra_log_fields={"plan"},
+    )
+)
 requests = observer.business.counter("requests_by_plan", "Responses", labels=("plan",))
 ```
 
@@ -37,8 +41,10 @@ HTTP and runtime metrics continue using Prometheus.
 ```python
 from orbelis import bind_context, instrument
 
+
 def on_response(event):
     requests.record(plan=event.context.get("plan", "anonymous"))
+
 
 instrument(app, observer, on_response=on_response)
 

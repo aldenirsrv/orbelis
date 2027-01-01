@@ -1,4 +1,5 @@
 """Build static Orbelis product and documentation pages from repository Markdown."""
+
 from __future__ import annotations
 
 import argparse
@@ -43,23 +44,32 @@ def link_for(source: str, href: str) -> str:
     if repo_path.startswith("../"):
         raise ValueError(f"Link escapes repository: {source}: {href}")
     mode = "tree" if (ROOT / repo_path).is_dir() else "blob"
-    return urlunsplit(("https", "github.com", f"/aldenirsrv/orbelis/{mode}/main/{quote(repo_path)}", url.query, url.fragment))
+    return urlunsplit(
+        (
+            "https",
+            "github.com",
+            f"/aldenirsrv/orbelis/{mode}/main/{quote(repo_path)}",
+            url.query,
+            url.fragment,
+        )
+    )
 
 
 def render(source: str, target: str, title: str) -> str:
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     markdown = (ROOT / source).read_text(encoding="utf-8")
     # The published release predates this website; present the current release status.
-    markdown = markdown.replace(
-        "initial alpha release candidate", "initial alpha release"
-    ).replace(
-        "Version 0.1.0 is an initial release candidate",
-        "Version 0.1.0 is an initial alpha release",
-    ).replace(
-        "## 0.1.0 — unreleased", "## 0.1.0 — 2026-12-30"
-    ).replace(
-        "Apache-2.0 release candidate; no public distribution published yet.",
-        "Apache-2.0 alpha release published to PyPI.",
+    markdown = (
+        markdown.replace("initial alpha release candidate", "initial alpha release")
+        .replace(
+            "Version 0.1.0 is an initial release candidate",
+            "Version 0.1.0 is an initial alpha release",
+        )
+        .replace("## 0.1.0 — unreleased", "## 0.1.0 — 2026-12-30")
+        .replace(
+            "Apache-2.0 release candidate; no public distribution published yet.",
+            "Apache-2.0 alpha release published to PyPI.",
+        )
     )
     tokens = md.parse(markdown)
     headings: list[tuple[str, str, str]] = []
@@ -85,7 +95,13 @@ def render(source: str, target: str, title: str) -> str:
     )
     # Badges on the PyPI README are replaced with a local, accessible release notice.
     if source == "README.md":
-        content = re.sub(r"<p>\s*<a href=\"https://www.python.org/\"><img.*?</p>", "", content, count=1, flags=re.S)
+        content = re.sub(
+            r"<p>\s*<a href=\"https://www.python.org/\"><img.*?</p>",
+            "",
+            content,
+            count=1,
+            flags=re.S,
+        )
     nav = "".join(
         '<a data-doc-link href="{}"{}>{}</a>'.format(
             dest, ' aria-current="page"' if dest == target else "", html.escape(label)
@@ -99,7 +115,7 @@ def render(source: str, target: str, title: str) -> str:
     notice = (
         '<div class="doc-notice">You are reading the initial 0.1.0 alpha documentation. '
         'The package is <a href="https://pypi.org/project/orbelis/0.1.0/">available on PyPI</a>. '
-        'Validate your workload and integration before production adoption.</div>'
+        "Validate your workload and integration before production adoption.</div>"
     )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
