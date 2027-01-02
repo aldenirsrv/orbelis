@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.3.0
+
+- Add backend-neutral atomic snapshot groups, bounded by configured series limits.
+- Remove stale gauges by replacing complete measurements, including timestamps.
+- Export reusable label budgets and safe request-correlation helpers.
+- Add explicit private scrape isolation, optional untraced request IDs, failed
+  probe logs and ASGI error redaction.
+- Add consumer testing helpers without importing backend SDKs in application code.
+
+## 0.2.0
 
 - Add bounded business metrics and a replaceable registry.
 - Add verified request context, completion hooks and configurable event fields.

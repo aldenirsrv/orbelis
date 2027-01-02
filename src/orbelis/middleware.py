@@ -2,6 +2,7 @@
 
 import asyncio
 from time import perf_counter
+from uuid import uuid4
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.routing import Match, Mount
 
@@ -44,9 +45,31 @@ class RequestTelemetry:
         self.on_response = on_response
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] in self.excluded:
+        if scope["type"] != "http":
             return await self.app(scope, receive, send)
         telemetry = self.observer
+        config = getattr(telemetry, "config", None)
+        correlate = getattr(config, "correlate_untraced_requests", False)
+        if scope["path"] in self.excluded:
+            request_id = uuid4().hex if correlate else None
+            scope["orbelis.request_id"] = request_id
+
+            async def probe_send(message):
+                if message["type"] == "http.response.start":
+                    if request_id:
+                        MutableHeaders(scope=message)["X-Trace-ID"] = request_id
+                        MutableHeaders(scope=message)["X-Request-ID"] = request_id
+                    if message["status"] >= 400 and getattr(config, "log_failed_probes", False):
+                        telemetry.log_event(
+                            "probe.failed",
+                            "ERROR",
+                            route=scope["path"],
+                            status=message["status"],
+                            request_id=request_id,
+                        )
+                await send(message)
+
+            return await self.app(scope, receive, probe_send)
         original_scope = dict(scope) if self.route_resolver is not None else None
         method = scope["method"] if scope["method"] in METHODS else "OTHER"
         status = 500
@@ -61,13 +84,17 @@ class RequestTelemetry:
 
             scope["orbelis.context"] = {}
             scope["orbelis.trace_id"] = trace_id
+            request_id = uuid4().hex if correlate and not trace_id else None
+            scope["orbelis.request_id"] = request_id
 
             async def send_wrapper(message):
                 nonlocal status, completed
                 if message["type"] == "http.response.start":
                     status = message["status"]
-                    if trace_id:
-                        MutableHeaders(scope=message)["X-Trace-ID"] = trace_id
+                    if trace_id or request_id:
+                        MutableHeaders(scope=message)["X-Trace-ID"] = trace_id or request_id
+                    if request_id:
+                        MutableHeaders(scope=message)["X-Request-ID"] = request_id
                 await send(message)
                 if message["type"] in {
                     "http.response.body",
@@ -135,6 +162,8 @@ class RequestTelemetry:
                     "status": status,
                     "duration_ms": round(duration * 1000, 2),
                 }
+                if request_id:
+                    fields["request_id"] = request_id
                 if interrupted:
                     fields["outcome"] = "interrupted"
                 if error:

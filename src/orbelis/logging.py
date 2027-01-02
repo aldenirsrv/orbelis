@@ -5,12 +5,14 @@ from datetime import datetime, timezone
 from queue import Queue, Full, Empty
 from threading import Event, Thread
 import json
+import logging
 import sys
 
 # Only low-risk operational fields are accepted. No user payloads or credentials.
 FIELDS = frozenset(
     {
         "trace_id",
+        "request_id",
         "span_id",
         "operation",
         "method",
@@ -89,3 +91,22 @@ class EventLog:
         finally:
             self.stopping.set()
             self.worker.join(timeout=2)
+
+
+@contextmanager
+def redact_asgi_errors(logger_name="uvicorn.error"):
+    """Suppress raw ASGI exception messages; Orbelis records the safe error type."""
+
+    def sanitize(record):
+        if record.exc_info and "Exception in ASGI application" in record.getMessage():
+            record.msg = "ASGI request failed (%s). See the correlated http.request event."
+            record.args = (record.exc_info[0].__name__,)
+            record.exc_info = record.exc_text = None
+        return True
+
+    logger = logging.getLogger(logger_name)
+    logger.addFilter(sanitize)
+    try:
+        yield
+    finally:
+        logger.removeFilter(sanitize)

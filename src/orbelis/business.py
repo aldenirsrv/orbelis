@@ -2,6 +2,7 @@
 
 from math import isfinite
 import re
+import os
 from threading import Lock
 from typing import Protocol
 
@@ -97,3 +98,17 @@ class BusinessMetrics:
     def histogram(self, name, description, *, labels=(), buckets=None):
         options = {} if buckets is None else {"buckets": tuple(buckets)}
         return self._register(Histogram, "observe", name, description, labels, **options)
+
+    def snapshot_group(self, *definitions):
+        """Register atomic gauge families in the private business registry.
+
+        Snapshots are process-local and are not supported in multiprocess mode.
+        """
+        from .snapshots import _GaugeSnapshot
+
+        if os.getenv("PROMETHEUS_MULTIPROC_DIR"):
+            raise ValueError("Atomic snapshots require a single-process observer")
+        snapshot = _GaugeSnapshot(definitions, self.config)
+        if snapshot.enabled:
+            self.registry.register(snapshot)
+        return snapshot

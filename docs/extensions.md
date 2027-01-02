@@ -36,6 +36,42 @@ with another backend. Implement all four factories returning Instrument objects.
 That backend owns its exports, label budget and failure handling. The built-in
 HTTP and runtime metrics continue using Prometheus.
 
+## Atomic inventories and state snapshots
+
+For periodic measurements, use a snapshot group instead of individually updating
+gauges. The entire group is published atomically; absent series from the previous
+snapshot are removed. No database I/O occurs during export.
+
+```python
+from orbelis import SnapshotGauge
+
+inventory = observer.business.snapshot_group(
+    SnapshotGauge("orders_pending", "Pending orders", ("region",)),
+    SnapshotGauge("inventory_timestamp_seconds", "Last successful refresh"),
+)
+
+success = inventory.replace(
+    {
+        "orders_pending": [(12, {"region": "west"}), (0, {"region": "east"})],
+        "inventory_timestamp_seconds": [(timestamp, {})],
+    }
+)
+```
+
+Define each family once. Each replacement must include every declared family;
+an empty list removes all of that family's previous samples. Zero is a valid
+value. Missing families, duplicate series, invalid labels, non-finite values or
+more than max_business_series combinations in a family reject the entire
+replacement and preserve the last successful snapshot. Include the timestamp in
+the same group to detect stale measurements. The built-in adapter supports
+single-process snapshots; multiprocess snapshots require a caller-owned
+aggregation backend.
+
+`LabelBudget(limit, reserved=("unknown",))` provides a reusable bounds policy;
+call `normalize(value)`. Reserved values do not consume capacity; new values
+past the limit map to `overflow`. This is independent of the per-instrument
+series budget.
+
 ## Verified request context
 
 ```python

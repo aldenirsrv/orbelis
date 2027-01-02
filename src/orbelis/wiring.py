@@ -1,13 +1,13 @@
 """Service composition root. Construct once per process; no network at import."""
 
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 import asyncio
 from prometheus_client import start_http_server
 from .config import Config
 from .core import Observability
 from .metrics import Metrics
 from .tracing import Tracing
-from .logging import EventLog
+from .logging import EventLog, redact_asgi_errors
 from .middleware import RequestTelemetry, route_template
 from .isolated import safe_context, safe_async_context
 
@@ -41,7 +41,10 @@ async def _business_server(observer):
 
 @asynccontextmanager
 async def lifespan(observer):
-    with safe_context(observer.logs.adapter.lifespan):
+    with (
+        safe_context(observer.logs.adapter.lifespan),
+        redact_asgi_errors() if observer.config.redact_asgi_errors else nullcontext(),
+    ):
         async with (
             observer.tracing.lifespan(),
             safe_async_context(lambda: _business_server(observer)),
@@ -49,7 +52,7 @@ async def lifespan(observer):
             yield
 
 
-def instrument(app, observer, *, on_response=None):
+def instrument(app, observer, *, on_response=None, include_business=None):
     """Instrument a FastAPI or Starlette application before its startup.
 
     A single scrape endpoint serves both registries by default. An explicit
@@ -65,7 +68,11 @@ def instrument(app, observer, *, on_response=None):
 
     def metrics_response():
         return observer.metrics.adapter.response(
-            include_business=not observer.config.business_metrics_port
+            include_business=(
+                not observer.config.business_metrics_port
+                if include_business is None
+                else include_business
+            )
         )
 
     if callable(getattr(app, "add_api_route", None)):

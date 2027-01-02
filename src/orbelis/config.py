@@ -20,6 +20,10 @@ def _port():
         return 0
 
 
+def _bool(name):
+    return os.getenv(name, "").strip().lower() in {"true", "1", "yes"}
+
+
 def _profiles():
     raw = os.getenv("OBSERVABILITY_METRIC_PROFILES")
     return (
@@ -39,12 +43,18 @@ class Config:
     profiles: frozenset[str] = ALL_PROFILES
     max_business_series: int = 256
     extra_log_fields: frozenset[str] = frozenset()
+    correlate_untraced_requests: bool = False
+    log_failed_probes: bool = False
+    redact_asgi_errors: bool = False
 
     def __post_init__(self):
         for name in ("max_operations", "max_routes", "log_queue_size", "max_business_series"):
             value = getattr(self, name)
             if type(value) is not int or value < 1:
                 raise ValueError(f"{name} must be a positive integer")
+        for flag in ("correlate_untraced_requests", "log_failed_probes", "redact_asgi_errors"):
+            if type(getattr(self, flag)) is not bool:
+                raise ValueError(f"{flag} must be a boolean")
         if (
             type(self.business_metrics_port) is not int
             or not 0 <= self.business_metrics_port <= 65535
@@ -114,6 +124,9 @@ class Config:
             metric_prefix=os.getenv("OBSERVABILITY_METRIC_PREFIX", "service"),
             profiles=_profiles(),
             max_business_series=_int("OBSERVABILITY_MAX_BUSINESS_SERIES", 256),
+            correlate_untraced_requests=_bool("OBSERVABILITY_CORRELATE_UNTRACED_REQUESTS"),
+            log_failed_probes=_bool("OBSERVABILITY_LOG_FAILED_PROBES"),
+            redact_asgi_errors=_bool("OBSERVABILITY_REDACT_ASGI_ERRORS"),
             extra_log_fields=frozenset(
                 v.strip()
                 for v in os.getenv("OBSERVABILITY_EXTRA_LOG_FIELDS", "").split(",")

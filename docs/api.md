@@ -117,6 +117,27 @@ server_error or interrupted exactly once. A missing metric is not zero.
 
 ## Stability
 
-Version 0.2.0 is in development. Only documented APIs and
+Version 0.3.0 is an alpha release. Only documented APIs and
 families are intended for consumers. Avoid using internal adapter attributes,
 private metric objects or implementation details as an application contract.
+
+
+### Consumer boundary (0.3.0)
+
+Use `instrument(app, observer, include_business=False)` to keep private business
+measurements out of the application scrape, even when the separate business
+server is disabled. `Config.correlate_untraced_requests` enables opaque request
+IDs for untraced requests; the compatibility X-Trace-ID header is accompanied by
+X-Request-ID, and logs use request_id instead of a fabricated trace ID.
+`Config.log_failed_probes` logs only failed excluded probe/scrape responses;
+`Config.redact_asgi_errors` suppresses raw Uvicorn ASGI exception detail. All
+three settings are opt-in (environment equivalents use OBSERVABILITY_ prefix).
+`request_correlation_id(scope)` and `correlation_headers(scope)` support
+application error contracts. `correlate_trace_id(request_headers,
+response_headers, reported=None)` validates returned trace evidence against the
+outgoing W3C parent and rejects request-only IDs. See extensions.md for snapshot
+and label-budget APIs.
+
+`orbelis.testing` contains consumer-side metric scrape, trace export and log
+delivery helpers for regression tests; applications need not import the
+underlying metrics or tracing SDKs.

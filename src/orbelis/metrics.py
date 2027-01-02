@@ -1,6 +1,5 @@
 """Service metrics with independently managed registries."""
 
-from threading import Lock
 import os
 from prometheus_client import multiprocess
 from prometheus_client import (
@@ -20,20 +19,7 @@ from starlette.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST
 
 
-class LabelBudget:
-    def __init__(self, limit):
-        self.limit = limit
-        self._seen = set()
-        self._lock = Lock()
-
-    def normalize(self, value):
-        with self._lock:
-            if value in self._seen:
-                return value
-            if len(self._seen) >= self.limit:
-                return "overflow"
-            self._seen.add(value)
-            return value
+from .labels import LabelBudget
 
 
 class Metrics:

@@ -11,7 +11,7 @@ of your application code.
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Release](https://img.shields.io/badge/release-0.2.0--dev-orange)](#release-status)
+[![PyPI](https://img.shields.io/pypi/v/orbelis)](https://pypi.org/project/orbelis/)
 
 ```bash
 python -m pip install orbelis
@@ -403,14 +403,17 @@ before enabling them. These assets are not deployed by installing Orbelis.
 
 ## Release status
 
-**0.2.0 is in development.** Public interfaces are documented,
-but API and metric contracts may change before a stable release.
+**0.3.0** adds atomic business snapshots, reusable label budgets and a backend-neutral
+consumer boundary. Orbelis is an alpha-stage package. Public APIs are documented,
+but contracts may change before a stable release. See [PyPI](https://pypi.org/project/orbelis/)
+for the published version.
 
 Local release validation has included:
 
-- 26 automated tests on each of Python 3.11, 3.12, 3.13 and 3.14 in isolated Linux
-  (ARM64) containers; approximately 88% combined statement/branch coverage on
-  each version. This is local matrix evidence, not a GitHub-hosted CI result.
+- The [0.2.0 release CI](https://github.com/aldenirsrv/orbelis/actions/runs/53075714206/attempts/2)
+  passed 31 automated tests on each of Python 3.11, 3.12, 3.13 and 3.14. For 0.3.0,
+  38 tests passed locally on Python 3.11 with 88% statement/branch coverage; the
+  release workflow independently runs all four Python versions before publication.
 - Synthetic live Kubernetes telemetry: Prometheus scrape, OTLP traces in Tempo
   and correlated JSON logs in Loki.
 - Local two-worker concurrency smoke test: 1,000 requests, aggregate request
